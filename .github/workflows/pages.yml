@@ -1,0 +1,31 @@
+name: Deploy course to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Extract tested course
+        run: unzip -q course-site.zip -d _site
+      - name: Check course entry and audio
+        run: test -f _site/index.html && test -f _site/audio/changes-overview.m4a
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Publish course
+        id: deployment
+        uses: actions/deploy-pages@v4
