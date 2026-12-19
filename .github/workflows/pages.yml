@@ -18,10 +18,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - name: Extract tested course
+      - name: Extract tested Chinese course
         run: unzip -q course-site.zip -d _site
-      - name: Check course entry and audio
-        run: test -f _site/index.html && test -f _site/audio/changes-overview.m4a
+      - name: Extract tested Portuguese course
+        run: unzip -q course-pt.zip -d _site/pt
+      - name: Check both course entries and audio
+        run: |
+          test -f _site/index.html
+          test -f _site/audio/changes-overview.m4a
+          test -f _site/pt/index.html
+          test -f _site/pt/audio/course-purpose.mp3
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
